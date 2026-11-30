@@ -188,6 +188,9 @@ export type HomeFeed = {
   categories: Category[];
   featured: Business[];
   promos: Promotion[];
+  /** "all": el municipio aún no tiene y se muestran los de todo Cundinamarca. Ausente en servidores antiguos. */
+  featuredScope?: 'municipality' | 'all';
+  promosScope?: 'municipality' | 'all';
   news: News[];
 };
 

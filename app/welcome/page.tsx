@@ -47,7 +47,7 @@ export default function WelcomePage() {
           Comenzar
         </Button>
         <p className="text-center text-xs text-ink-faint">
-          Piloto en Mosquera · Cundinamarca, Colombia
+          116 municipios · Cundinamarca, Colombia
         </p>
         <p className="text-center text-xs text-ink-faint">
           Consulta los{" "}

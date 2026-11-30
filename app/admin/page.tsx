@@ -53,7 +53,7 @@ export default async function AdminDashboard() {
   return (
     <div className="p-5 md:p-8 max-w-6xl">
       <h1 className="text-2xl font-extrabold">Panel de control</h1>
-      <p className="text-ink-soft text-sm mt-1">Resumen de actividad de CundiMarket · Piloto Mosquera</p>
+      <p className="text-ink-soft text-sm mt-1">Resumen de actividad de CundiMarket · Cundinamarca</p>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
         {stats.map((s) => {

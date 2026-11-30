@@ -39,14 +39,18 @@ export function FilterChips({
   param,
   current,
   options,
+  keep = {},
 }: {
   base: string;
   param: string;
   current?: string;
   options: { key: string; label: string }[];
+  /** Otros parámetros que se conservan al cambiar el filtro (p. ej. el municipio). */
+  keep?: Record<string, string | undefined>;
 }) {
   const make = (key?: string) => {
     const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries(keep)) if (v && k !== param) sp.set(k, v);
     if (key) sp.set(param, key);
     const qs = sp.toString();
     return qs ? `${base}?${qs}` : base;

@@ -8,6 +8,7 @@ import { NetworkError, api } from '@/api/client';
 import { searchSavedBusinesses } from '@/api/offline-search';
 import type { Business, Category } from '@/api/types';
 import { BusinessCard } from '@/components/cards';
+import { ScopeBar, ScopedEmptyState, useListingScope } from '@/components/listing-scope';
 import { EmptyState } from '@/components/ui';
 import { Palette, Radius } from '@/constants/theme';
 import { useReconnectTick } from '@/context/connectivity';
@@ -46,6 +47,7 @@ export function CommerceExplorer({
   const [status, setStatus] = useState<'loading' | 'ok' | 'saved' | 'error'>('loading');
   const loading = status === 'loading';
   const reconnectTick = useReconnectTick();
+  const scope = useListingScope();
 
   const category = useMemo(() => categories.find((c) => c.slug === categorySlug), [categories, categorySlug]);
   const hasSelection = !!(query.trim() || categorySlug || openNow || topRated || withPromos || nearest);
@@ -62,7 +64,7 @@ export function CommerceExplorer({
     if (showCategoryGrid) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-filter-change, not derived state
     setStatus('loading');
-    const search = new URLSearchParams();
+    const search = new URLSearchParams(scope.param);
     if (query.trim()) search.set('q', query.trim());
     if (categorySlug) search.set('category', categorySlug);
     if (subcategorySlug) search.set('subcategory', subcategorySlug);
@@ -100,7 +102,7 @@ export function CommerceExplorer({
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [showCategoryGrid, query, categorySlug, subcategorySlug, openNow, topRated, withPromos, nearest, position, reconnectTick]);
+  }, [showCategoryGrid, scope.param, query, categorySlug, subcategorySlug, openNow, topRated, withPromos, nearest, position, reconnectTick]);
 
   async function toggleNearest() {
     if (nearest) {
@@ -155,6 +157,8 @@ export function CommerceExplorer({
             </Pressable>
           )}
         </View>
+
+        {!showCategoryGrid && <ScopeBar scope={scope} />}
 
         <FlatList
           horizontal
@@ -261,7 +265,7 @@ export function CommerceExplorer({
             ) : status === 'error' ? (
               <EmptyState icon="📡" title="No pudimos cargar los comercios" subtitle="Revisa tu conexión e inténtalo de nuevo." />
             ) : (
-              <EmptyState title="Sin resultados" subtitle="Prueba con otra categoría, filtro o término de búsqueda." />
+              <ScopedEmptyState scope={scope} icon="🔍" title="Sin resultados" subtitle="Prueba con otra categoría, filtro o término de búsqueda." />
             )
           }
           renderItem={({ item }) => <BusinessCard b={item} />}

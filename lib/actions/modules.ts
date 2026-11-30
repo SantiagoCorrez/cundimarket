@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { ApplicationError, saveCandidate, setJobState } from "@/lib/applications";
 import { canManageListing, deleteJobListing, deletePropertyListing, deleteServiceListing } from "@/lib/listings";
-import { PROPERTY_STATUSES, publishableMunicipality } from "@/lib/taxonomy";
+import { PROPERTY_STATUSES, normalizeMunicipality } from "@/lib/taxonomy";
 
 function num(v: FormDataEntryValue | null): number | null {
   const n = Number(String(v ?? "").replace(/\D/g, ""));
@@ -23,7 +23,7 @@ function propertyData(formData: FormData, fallbackName: string, keepMunicipality
   return {
     offerType: String(formData.get("offerType") || "RENT"),
     propertyType: String(formData.get("propertyType") || "Apartamento"),
-    municipality: publishableMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
+    municipality: normalizeMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
     neighborhood: String(formData.get("neighborhood") || "") || null,
     address: String(formData.get("address") || "") || null,
     area: num(formData.get("area")),
@@ -133,7 +133,7 @@ function serviceData(formData: FormData, fallbackName: string, keepMunicipality?
     providerName: String(formData.get("providerName") || fallbackName),
     category: String(formData.get("category") || "hogar"),
     serviceType: String(formData.get("serviceType") || ""),
-    municipality: publishableMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
+    municipality: normalizeMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
     coverageZone: String(formData.get("coverageZone") || "") || null,
     description: String(formData.get("description") || ""),
     yearsExperience: num(formData.get("yearsExperience")),
@@ -223,7 +223,7 @@ function jobData(formData: FormData, keepMunicipality?: string) {
     functions: String(formData.get("functions") || ""),
     requirements: String(formData.get("requirements") || ""),
     experience: String(formData.get("experience") || "") || null,
-    municipality: publishableMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
+    municipality: normalizeMunicipality(String(formData.get("municipality") || ""), keepMunicipality),
     address: String(formData.get("address") || "") || null,
     phone: String(formData.get("phone") || "") || null,
     email: String(formData.get("email") || "") || null,

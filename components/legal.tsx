@@ -27,7 +27,7 @@ export function LegalPage({
 
         <footer className="pt-4 mt-2 border-t border-line space-y-3">
           <p className="text-xs text-ink-faint">
-            Última actualización: {LEGAL.updated}. Piloto en Mosquera · Cundinamarca, Colombia.
+            Última actualización: {LEGAL.updated}. Cundinamarca, Colombia.
           </p>
           <nav aria-label="Políticas" className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
             {LEGAL_LINKS.map((l) => (

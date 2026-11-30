@@ -3,6 +3,7 @@ import { Prisma } from "@/lib/generated/prisma";
 import { json } from "@/lib/api";
 import { haversineKm } from "@/lib/geo";
 import { isOpenNow } from "@/lib/schedule";
+import { MUNICIPALITIES } from "@/lib/taxonomy";
 
 const insensitive = "insensitive" as const;
 
@@ -17,7 +18,9 @@ export async function GET(req: Request) {
   const q = sp.get("q")?.trim() || undefined;
   const category = sp.get("category") || undefined;
   const subcategory = sp.get("subcategory") || undefined;
-  const municipality = sp.get("municipality") || undefined;
+  // Sin `municipality` (o con all=1) se buscan todos los municipios.
+  const requested = sp.get("municipality");
+  const municipality = sp.get("all") !== "1" && requested && MUNICIPALITIES.includes(requested) ? requested : undefined;
   const sort = sp.get("sort") || undefined;
   const promos = sp.get("promos") === "1" || sort === "promos";
   const openOnly = sp.get("open") === "1";
@@ -79,5 +82,5 @@ export async function GET(req: Request) {
       .map(({ b }) => b);
   }
 
-  return json({ results: results.slice(0, 50) });
+  return json({ results: results.slice(0, 50), municipality: municipality ?? null });
 }

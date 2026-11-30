@@ -8,14 +8,15 @@ import { useAuth } from '@/context/auth';
 
 /**
  * Botón "📍 Municipio ▾" que abre el selector. Cambia el municipio elegido (perfil o visitante),
- * del que dependen las líneas de atención y las noticias.
+ * del que dependen los listados, las líneas de atención y las noticias.
  */
-export function MunicipalityChip() {
+export function MunicipalityChip({ active = true, onPick }: { active?: boolean; onPick?: () => void } = {}) {
   const { municipality, selectMunicipality } = useAuth();
   const [open, setOpen] = useState(false);
 
   async function choose(m: string) {
     setOpen(false);
+    onPick?.();
     try {
       await selectMunicipality(m);
     } catch {
@@ -25,7 +26,7 @@ export function MunicipalityChip() {
 
   return (
     <>
-      <Pressable style={styles.chip} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Municipio: ${municipality}. Cambiar`}>
+      <Pressable style={[styles.chip, !active && styles.chipIdle]} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Municipio: ${municipality}. Cambiar`}>
         <Ionicons name="location" size={15} color={Palette.brandStrong} />
         <Text style={styles.text} numberOfLines={1}>
           {municipality}
@@ -37,8 +38,6 @@ export function MunicipalityChip() {
         current={municipality}
         onClose={() => setOpen(false)}
         onSelect={choose}
-        onConfirmSoon={choose}
-        soonConfirmLabel="Ver información de este municipio"
       />
     </>
   );
@@ -58,5 +57,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Palette.line,
   },
+  chipIdle: { opacity: 0.6 },
   text: { fontSize: 14, fontWeight: '700', color: Palette.text, flexShrink: 1 },
 });

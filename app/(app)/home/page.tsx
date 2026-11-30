@@ -13,6 +13,7 @@ import { ModuleGrid } from "@/components/module-grid";
 import { ensureFreshNews } from "@/lib/news-sync";
 import { unreadNotifications } from "@/lib/notifications";
 import { normalizeMunicipality } from "@/lib/taxonomy";
+import { homeHighlights } from "@/lib/scope";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +23,9 @@ export default async function HomePage() {
   void ensureFreshNews(municipality);
   const unread = session ? await unreadNotifications(session.id) : 0;
 
-  const [categories, featured, promos, news] = await Promise.all([
+  const [categories, { featured, promos, featuredScope, promosScope }, news] = await Promise.all([
     prisma.category.findMany({ orderBy: { order: "asc" } }),
-    prisma.business.findMany({
-      where: { status: "VERIFIED" },
-      orderBy: [{ featured: "desc" }, { ratingAvg: "desc" }],
-      take: 8,
-      include: { category: true, _count: { select: { promotions: true } } },
-    }),
-    prisma.promotion.findMany({
-      where: { active: true, business: { status: "VERIFIED" } },
-      orderBy: { createdAt: "desc" },
-      take: 8,
-      include: { business: { select: { id: true, name: true, logoUrl: true } } },
-    }),
+    homeHighlights(municipality),
     prisma.news.findMany({ where: { municipality }, orderBy: { publishedAt: "desc" }, take: 5 }),
   ]);
 
@@ -50,7 +40,7 @@ export default async function HomePage() {
             </p>
             <button className="flex items-center gap-1 font-semibold mt-0.5">
               <MapPin size={16} className="text-brand" />
-              {session?.municipality || "Mosquera"}
+              {municipality}
             </button>
           </div>
           <Link
@@ -96,8 +86,11 @@ export default async function HomePage() {
       {/* Destacados */}
       <section className="mt-6 space-y-3">
         <SectionTitle action={<Link href="/search" className="text-sm font-semibold text-brand-strong">Ver más</Link>}>
-          ⭐ Negocios destacados
+          ⭐ Negocios destacados {featuredScope === "all" ? "en Cundinamarca" : `en ${municipality}`}
         </SectionTitle>
+        {featuredScope === "all" && featured.length > 0 && (
+          <p className="px-4 -mt-1 text-xs text-ink-soft">Aún no hay negocios verificados en {municipality}; te mostramos los de otros municipios.</p>
+        )}
         {featured.length ? (
           <div className="flex gap-3 overflow-x-auto no-scrollbar px-4">
             {featured.map((b) => (
@@ -112,7 +105,7 @@ export default async function HomePage() {
       {/* Promociones */}
       {promos.length > 0 && (
         <section className="mt-6 space-y-3">
-          <SectionTitle>🔥 Promociones del día</SectionTitle>
+          <SectionTitle>🔥 Promociones {promosScope === "all" ? "en Cundinamarca" : `en ${municipality}`}</SectionTitle>
           <div className="flex gap-3 overflow-x-auto no-scrollbar px-4">
             {promos.map((p) => (
               <PromoCard key={p.id} p={p} />
@@ -124,7 +117,7 @@ export default async function HomePage() {
       {/* Noticias */}
       <section className="mt-6 space-y-3 px-4">
         <SectionTitle action={<Link href="/news" className="text-sm font-semibold text-brand-strong">Ver todas</Link>}>
-          📰 Noticias del municipio
+          📰 Noticias de {municipality}
         </SectionTitle>
         <div className="space-y-3">
           {news.slice(0, 3).map((n) => (

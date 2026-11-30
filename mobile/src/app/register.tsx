@@ -10,14 +10,14 @@ import { MunicipalityPicker } from '@/components/municipality-picker';
 import { SocialSignIn } from '@/components/social-sign-in';
 import { PasswordInput } from '@/components/password-input';
 import { Button } from '@/components/ui';
-import { MUNICIPALITIES, PILOT_MUNICIPALITY } from '@/constants/taxonomy';
+import { MUNICIPALITIES, DEFAULT_MUNICIPALITY } from '@/constants/taxonomy';
 import { Palette, Radius } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
 import { openLegal } from '@/utils/legal';
 
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
-  const { register } = useAuth();
+  const { register, municipality: selectedMunicipality } = useAuth();
   const params = useLocalSearchParams<{ reason?: string; municipality?: string }>();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -25,7 +25,7 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [municipality, setMunicipality] = useState(
-    params.municipality && MUNICIPALITIES.includes(params.municipality) ? params.municipality : PILOT_MUNICIPALITY,
+    params.municipality && MUNICIPALITIES.includes(params.municipality) ? params.municipality : selectedMunicipality || DEFAULT_MUNICIPALITY,
   );
   const [pickerOpen, setPickerOpen] = useState(false);
   const [role, setRole] = useState<Role>('CITIZEN');
@@ -106,7 +106,6 @@ export default function RegisterScreen() {
           <Pressable style={styles.selectField} onPress={() => setPickerOpen(true)}>
             <Ionicons name="location" size={18} color={Palette.brandStrong} />
             <Text style={styles.selectText}>{municipality}</Text>
-            {municipality !== PILOT_MUNICIPALITY && <Text style={styles.soonTag}>Próximamente</Text>}
             <Ionicons name="chevron-down" size={18} color={Palette.textSecondary} />
           </Pressable>
 
@@ -157,11 +156,6 @@ export default function RegisterScreen() {
           setMunicipality(m);
           setPickerOpen(false);
         }}
-        onConfirmSoon={(m) => {
-          setMunicipality(m);
-          setPickerOpen(false);
-        }}
-        soonConfirmLabel="Registrarme"
       />
     </KeyboardAvoidingView>
   );
@@ -210,7 +204,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   selectText: { flex: 1, fontSize: 15, color: Palette.text },
-  soonTag: { fontSize: 11.5, fontWeight: '700', color: Palette.textSecondary, backgroundColor: Palette.backgroundElement, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radius.pill, overflow: 'hidden' },
   termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 4 },
   checkbox: { height: 22, width: 22, borderRadius: 6, borderWidth: 1.5, borderColor: Palette.line, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   checkboxChecked: { backgroundColor: Palette.brand, borderColor: Palette.brand },

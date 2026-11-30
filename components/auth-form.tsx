@@ -6,11 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { BrandMark } from "@/components/brand";
-import { ComingSoonSheet } from "@/components/coming-soon-sheet";
 import { PasswordInput } from "@/components/password-input";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { loginAction, registerAction, type AuthState } from "@/lib/actions/auth";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY, USER_TYPES } from "@/lib/taxonomy";
+import { MunicipalityOptions } from "@/components/municipality-options";
+import { DEFAULT_MUNICIPALITY, USER_TYPES } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -19,8 +19,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const reason = params.get("reason");
   const initialRole = params.get("role") === "merchant" ? "MERCHANT" : "CITIZEN";
   const [role, setRole] = useState<"CITIZEN" | "MERCHANT">(initialRole);
-  const [municipality, setMunicipality] = useState<string>(PILOT_MUNICIPALITY);
-  const [soonFor, setSoonFor] = useState<string | null>(null);
+  const [municipality, setMunicipality] = useState<string>(DEFAULT_MUNICIPALITY);
 
   const action = mode === "login" ? loginAction : registerAction;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(action, undefined);
@@ -102,21 +101,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               <Input name="phone" type="tel" placeholder="3XX XXX XXXX" />
             </Field>
             <Field label="Municipio">
-              <Select
-                name="municipality"
-                value={municipality}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value === PILOT_MUNICIPALITY) setMunicipality(value);
-                  else setSoonFor(value);
-                }}
-              >
-                {MUNICIPALITIES.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                    {m === PILOT_MUNICIPALITY ? "" : " (próximamente)"}
-                  </option>
-                ))}
+              <Select name="municipality" value={municipality} onChange={(e) => setMunicipality(e.target.value)}>
+                <MunicipalityOptions />
               </Select>
             </Field>
           </>
@@ -182,20 +168,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </>
         )}
       </p>
-
-      <ComingSoonSheet municipality={soonFor} onChooseAnother={() => setSoonFor(null)}>
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          onClick={() => {
-            if (soonFor) setMunicipality(soonFor);
-            setSoonFor(null);
-          }}
-        >
-          Registrarme
-        </Button>
-      </ComingSoonSheet>
     </main>
   );
 }

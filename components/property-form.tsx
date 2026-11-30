@@ -2,7 +2,7 @@ import { Button, Field, Input, Textarea, Select } from "@/components/ui";
 import { ImageUpload } from "@/components/image-upload";
 import { PublishInfo } from "@/components/publish-info";
 import { MunicipalityOptions } from "@/components/municipality-options";
-import { OFFER_TYPES, PILOT_MUNICIPALITY, PROPERTY_STATUSES, PROPERTY_TYPES } from "@/lib/taxonomy";
+import { OFFER_TYPES, DEFAULT_MUNICIPALITY, PROPERTY_STATUSES, PROPERTY_TYPES } from "@/lib/taxonomy";
 
 export type PropertyDefaults = {
   id: string;
@@ -83,7 +83,7 @@ export function PropertyForm({
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Municipio">
-          <Select name="municipality" defaultValue={property?.municipality ?? PILOT_MUNICIPALITY}>
+          <Select name="municipality" defaultValue={property?.municipality ?? DEFAULT_MUNICIPALITY}>
             <MunicipalityOptions current={property?.municipality} />
           </Select>
         </Field>

@@ -1,6 +1,6 @@
 # CundiMarket 🏪
 
-Marketplace local de Cundinamarca — **piloto Mosquera**. Conecta comercios, inmuebles, servicios, empleo y noticias del municipio en una sola plataforma móvil (PWA) con panel administrativo web.
+Marketplace local de Cundinamarca — **116 municipios**. Conecta comercios, inmuebles, servicios, empleo y noticias del municipio en una sola plataforma móvil (PWA) con panel administrativo web.
 
 Diseño inspirado en el estilo visual de inDrive (lima vibrante + negro, tarjetas redondeadas, mobile-first).
 
@@ -100,6 +100,20 @@ eliminar con ELIMINAR) es igual que con Google (`lib/social-auth.ts`).
    # APPLE_CLIENT_IDS=co.cundimarket.app   (valor por defecto)
    ```
    Sin la llave el inicio de sesión funciona, pero al eliminar una cuenta no se revoca en Apple.
+
+## Municipios
+
+Los 116 municipios de Cundinamarca están habilitados (`lib/taxonomy.ts`; Mosquera es solo
+el valor por defecto cuando no hay uno elegido). Cada publicación (negocio, inmueble,
+servicio, vacante) se guarda con su municipio.
+
+**Listados "su municipio primero"** (`lib/scope.ts`): comercios, promociones, inmuebles,
+servicios y empleos se muestran del municipio elegido, con la opción **"Todos los
+municipios"**. Si el municipio aún no tiene publicaciones, el listado vacío ofrece ver las de
+todos, y el inicio muestra los destacados y promociones de todo Cundinamarca.
+- Web: `?municipio=<nombre>` o `?todos=1` (por defecto, el municipio del perfil).
+- API móvil: `municipality=<nombre>` o `all=1`. Sin ninguno se listan todos (compatibilidad
+  con versiones de la app anteriores a este cambio).
 
 ## Noticias y líneas de atención por municipio
 

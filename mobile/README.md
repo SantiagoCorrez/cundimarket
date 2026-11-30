@@ -28,7 +28,8 @@ Maps**, llamar/WhatsApp **solo para usuarios registrados**), noticias reales
 de la Alcaldía de Mosquera, CundiEspacios, CundiServicios, CundiEmpleo
 (listado + detalle + guardar/aplicar), canales de emergencia, perfil,
 login/registro (con repetir contraseña y ver contraseña) y selector de
-municipio con aviso "Próximamente" para los municipios aún no habilitados.
+municipio (116 de Cundinamarca, con búsqueda). Los listados muestran primero el
+municipio elegido, con la opción "Todos los municipios".
 
 **Flujos que abren el sitio web en el navegador in-app** (no reescritos de
 forma nativa todavía): panel de comerciante, panel administrativo, publicar

@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Property } from '@/api/types';
 import { PropertyCard } from '@/components/cards';
+import { ScopeBar, ScopedEmptyState, useListingScope } from '@/components/listing-scope';
 import { LoadError } from '@/components/load-error';
 import { FilterChips, ModuleHero } from '@/components/module-hero';
-import { EmptyState, ScreenHeader } from '@/components/ui';
+import { ScreenHeader } from '@/components/ui';
 import { OFFER_TYPES } from '@/constants/taxonomy';
 import { Palette } from '@/constants/theme';
 import { useApiQuery } from '@/hooks/use-api-query';
@@ -14,7 +15,8 @@ import { useApiQuery } from '@/hooks/use-api-query';
 export default function EspaciosScreen() {
   const insets = useSafeAreaInsets();
   const [offer, setOffer] = useState<string>();
-  const { data, failed, reload } = useApiQuery<{ properties: Property[] }>(`/api/mobile/espacios${offer ? `?offer=${offer}` : ''}`, {
+  const scope = useListingScope();
+  const { data, failed, reload } = useApiQuery<{ properties: Property[] }>(`/api/mobile/espacios?${scope.param}${offer ? `&offer=${offer}` : ''}`, {
     refreshOnFocus: true,
   });
   const properties = data?.properties ?? null;
@@ -23,6 +25,7 @@ export default function EspaciosScreen() {
     <View style={{ flex: 1, backgroundColor: Palette.background, paddingTop: insets.top }}>
       <ScreenHeader title="CundiEspacios" />
       <ModuleHero title="CundiEspacios" subtitle="Encuentra tu próximo hogar" icon="🏠" publishPath="/espacios/nuevo" />
+      <ScopeBar scope={scope} style={styles.scope} />
       <FilterChips options={OFFER_TYPES.map((o) => ({ key: o.key, label: o.label }))} current={offer} onChange={setOffer} />
       {properties === null ? (
         failed ? (
@@ -35,7 +38,7 @@ export default function EspaciosScreen() {
           data={properties}
           keyExtractor={(p) => p.id}
           contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: insets.bottom + 24 }}
-          ListEmptyComponent={<EmptyState icon="🏠" title="Aún no hay publicaciones" subtitle="Sé el primero en publicar un inmueble." />}
+          ListEmptyComponent={<ScopedEmptyState scope={scope} icon="🏠" title="Aún no hay inmuebles" subtitle="Sé el primero en publicar un inmueble." />}
           renderItem={({ item }) => <PropertyCard p={item} />}
         />
       )}
@@ -45,4 +48,5 @@ export default function EspaciosScreen() {
 
 const styles = StyleSheet.create({
   loading: { marginTop: 24 },
+  scope: { paddingHorizontal: 16, paddingBottom: 10 },
 });

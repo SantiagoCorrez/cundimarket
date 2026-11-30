@@ -9,7 +9,7 @@
  */
 import { prisma } from "./prisma";
 import { MUNICIPAL_SITES } from "./municipal-sites";
-import { PILOT_MUNICIPALITY } from "./taxonomy";
+import { DEFAULT_MUNICIPALITY } from "./taxonomy";
 
 const NEWS_TAG_ID = 1;
 const SYNC_INTERVAL_MS = 30 * 60 * 1000;
@@ -190,7 +190,7 @@ export function newsSyncSupported(municipality: string) {
  * Devuelve una promesa que termina cuando acaba la sincronización en curso (útil para esperar
  * la primera carga de un municipio que aún no tiene noticias).
  */
-export function ensureFreshNews(municipality: string = PILOT_MUNICIPALITY): Promise<void> {
+export function ensureFreshNews(municipality: string = DEFAULT_MUNICIPALITY): Promise<void> {
   const map = (state.__newsSyncByMunicipality ??= new Map());
   const s = map.get(municipality) ?? { last: 0, running: null, supported: true };
   map.set(municipality, s);

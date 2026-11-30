@@ -11,7 +11,6 @@ import { BusinessCard } from '@/components/cards';
 import { DeleteAccountModal } from '@/components/delete-account-modal';
 import { MunicipalityPicker } from '@/components/municipality-picker';
 import { Button, Card, Logo } from '@/components/ui';
-import { PILOT_MUNICIPALITY } from '@/constants/taxonomy';
 import { Palette, Radius } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
 import { useConnectivity } from '@/context/connectivity';
@@ -28,11 +27,10 @@ export default function ProfileScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  async function saveMunicipality(municipality: string, notify: boolean) {
+  async function saveMunicipality(municipality: string) {
     setPickerOpen(false);
     try {
       await updateMunicipality(municipality);
-      if (notify) Alert.alert('¡Listo!', `Te avisaremos cuando CundiMarket esté disponible en ${municipality}.`);
     } catch {
       Alert.alert('No se pudo guardar', 'Inténtalo de nuevo en unos segundos.');
     }
@@ -104,7 +102,7 @@ export default function ProfileScreen() {
         <ProfileLink icon="notifications" label="Notificaciones" onPress={() => router.push('/notificaciones')} />
         <ProfileLink
           icon="location"
-          label={user.municipality === PILOT_MUNICIPALITY ? `Municipio: ${user.municipality}` : `Municipio: ${user.municipality} (próximamente)`}
+          label={`Municipio: ${user.municipality}`}
           onPress={() => setPickerOpen(true)}
         />
         <ProfileLink icon="briefcase" label="Mi perfil laboral" onPress={() => router.push('/perfil-laboral')} />
@@ -157,9 +155,7 @@ export default function ProfileScreen() {
         visible={pickerOpen}
         current={user.municipality}
         onClose={() => setPickerOpen(false)}
-        onSelect={(m) => saveMunicipality(m, false)}
-        onConfirmSoon={(m) => saveMunicipality(m, true)}
-        soonConfirmLabel="Avisarme cuando esté disponible"
+        onSelect={saveMunicipality}
       />
     </ScrollView>
     <DeleteAccountModal visible={deleteOpen} onClose={() => setDeleteOpen(false)} />

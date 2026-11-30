@@ -103,8 +103,8 @@ export const USER_TYPES = {
   MERCHANT: { label: "Tengo un negocio", emoji: "🏪" },
 } as const;
 
-/** Único municipio habilitado en el piloto; el resto se muestra como "Próximamente". */
-export const PILOT_MUNICIPALITY = "Mosquera";
+/** Municipio por defecto cuando no hay uno elegido (visitantes sin selección, datos inválidos). */
+export const DEFAULT_MUNICIPALITY = "Mosquera";
 
 /** Los 116 municipios de Cundinamarca, en orden alfabético. */
 const CUNDINAMARCA_MUNICIPALITIES = [
@@ -129,32 +129,15 @@ const CUNDINAMARCA_MUNICIPALITIES = [
   "Zipacón", "Zipaquirá",
 ];
 
-/** Municipios para los desplegables: el habilitado primero y luego el resto en orden alfabético. */
-export const MUNICIPALITIES = [
-  PILOT_MUNICIPALITY,
-  ...CUNDINAMARCA_MUNICIPALITIES.filter((m) => m !== PILOT_MUNICIPALITY),
-];
+/** Los 116 municipios de Cundinamarca (todos habilitados), en orden alfabético. */
+export const MUNICIPALITIES = CUNDINAMARCA_MUNICIPALITIES;
 
-/** Devuelve el municipio si es uno de Cundinamarca; si no, `fallback` (o el habilitado). */
+/** Devuelve el municipio si es uno de Cundinamarca; si no, `fallback` (o el municipio por defecto). */
 export function normalizeMunicipality(value: string | null | undefined, fallback?: string | null) {
   if (value && MUNICIPALITIES.includes(value)) return value;
   if (fallback && MUNICIPALITIES.includes(fallback)) return fallback;
-  return PILOT_MUNICIPALITY;
+  return DEFAULT_MUNICIPALITY;
 }
-
-/**
- * Municipio permitido para publicar (negocios, empleos, servicios, inmuebles): solo los habilitados.
- * `keep` conserva el valor actual al editar una publicación antigua de otro municipio.
- */
-export function publishableMunicipality(value: string, keep?: string) {
-  return value === PILOT_MUNICIPALITY || (keep !== undefined && value === keep) ? value : PILOT_MUNICIPALITY;
-}
-
-/** Texto del aviso "Próximamente" cuando se elige un municipio que aún no está habilitado. */
-export const COMING_SOON = {
-  title: "📍 ¡Pronto llegaremos a tu municipio!",
-  body: "CundiMarket aún no está habilitado en este municipio. Actualmente estamos recopilando y validando información para preparar su lanzamiento y ofrecerte una mejor experiencia. Puedes registrarte desde ahora y, cuando CundiMarket esté disponible en tu municipio, serás de los primeros en enterarte y empezar a disfrutar de todo lo que tenemos para ti.",
-} as const;
 
 // Coordenadas aproximadas (centro urbano) por municipio, para la vista de mapa.
 export const MUNICIPALITY_COORDS: Record<string, { lat: number; lng: number }> = {

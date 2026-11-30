@@ -1,6 +1,6 @@
 import { syncMunicipalityNews } from "../lib/news-sync";
 import { prisma } from "../lib/prisma";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY } from "../lib/taxonomy";
+import { MUNICIPALITIES, DEFAULT_MUNICIPALITY } from "../lib/taxonomy";
 
 /**
  * Uso:
@@ -10,7 +10,7 @@ import { MUNICIPALITIES, PILOT_MUNICIPALITY } from "../lib/taxonomy";
  */
 async function main() {
   const args = process.argv.slice(2);
-  const targets = args.includes("--all") ? MUNICIPALITIES : args.length ? args : [PILOT_MUNICIPALITY];
+  const targets = args.includes("--all") ? MUNICIPALITIES : args.length ? args : [DEFAULT_MUNICIPALITY];
 
   for (const municipality of targets) {
     if (!MUNICIPALITIES.includes(municipality)) {

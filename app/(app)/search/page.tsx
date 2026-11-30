@@ -4,29 +4,33 @@ import { getSession } from "@/lib/auth";
 import { SearchControls } from "@/components/search-controls";
 import { SearchMap } from "@/components/search-map";
 import { BusinessCard } from "@/components/cards";
-import { EmptyState } from "@/components/ui";
+import { ListingScopeBar, ScopedEmptyState } from "@/components/listing-scope";
 import { MUNICIPALITY_COORDS } from "@/lib/taxonomy";
+import { listingScope, scopeWhere } from "@/lib/scope";
 
 export const dynamic = "force-dynamic";
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; sort?: string; view?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; sort?: string; view?: string; municipio?: string; todos?: string }>;
 }) {
-  const { q, category, sort, view } = await searchParams;
+  const { q, category, sort, view, municipio, todos } = await searchParams;
   const session = await getSession();
+  const scope = listingScope(municipio, todos, session?.municipality);
+  const query = { q, category, sort, view };
 
   const where: Prisma.BusinessWhereInput = {
-    status: sort === "verified" ? "VERIFIED" : { in: ["VERIFIED"] },
+    status: "VERIFIED",
+    ...scopeWhere(scope),
   };
   if (category) where.category = { slug: category };
   if (q) {
     where.OR = [
-      { name: { contains: q } },
-      { description: { contains: q } },
-      { products: { some: { name: { contains: q } } } },
-      { neighborhood: { contains: q } },
+      { name: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+      { products: { some: { name: { contains: q, mode: "insensitive" } } } },
+      { neighborhood: { contains: q, mode: "insensitive" } },
     ];
   }
   if (sort === "promos") where.promotions = { some: { active: true } };
@@ -44,11 +48,12 @@ export default async function SearchPage({
   });
 
   if (view === "map") {
-    const municipality = session?.municipality || "Mosquera";
-    const center = MUNICIPALITY_COORDS[municipality] || MUNICIPALITY_COORDS.Mosquera;
+    const municipality = scope.all ? "Cundinamarca" : scope.municipality;
+    const center = (!scope.all && MUNICIPALITY_COORDS[scope.municipality]) || MUNICIPALITY_COORDS.Mosquera;
     return (
       <div>
         <SearchControls categories={categories} />
+        <ListingScopeBar basePath="/search" scope={scope} query={query} />
         <SearchMap center={center} municipality={municipality} businesses={results} />
       </div>
     );
@@ -57,7 +62,8 @@ export default async function SearchPage({
   return (
     <div>
       <SearchControls categories={categories} />
-      <div className="px-4 pt-2">
+      <ListingScopeBar basePath="/search" scope={scope} query={query} />
+      <div className="px-4 pt-3">
         <p className="text-sm text-ink-soft mb-3">
           {results.length} {results.length === 1 ? "resultado" : "resultados"}
           {category ? ` en ${categories.find((c) => c.slug === category)?.name}` : ""}
@@ -69,7 +75,11 @@ export default async function SearchPage({
             ))}
           </div>
         ) : (
-          <EmptyState
+          <ScopedEmptyState
+            basePath="/search"
+            scope={scope}
+            query={query}
+            icon="🔍"
             title="Sin resultados"
             subtitle="Prueba con otra categoría o término de búsqueda."
           />

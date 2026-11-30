@@ -5,8 +5,8 @@ export const USER_TYPES = {
   MERCHANT: { label: 'Tengo un negocio', emoji: '🏪' },
 } as const;
 
-/** Único municipio habilitado en el piloto; el resto se muestra como "Próximamente". */
-export const PILOT_MUNICIPALITY = 'Mosquera';
+/** Municipio por defecto cuando no hay uno elegido. */
+export const DEFAULT_MUNICIPALITY = 'Mosquera';
 
 /** Los 116 municipios de Cundinamarca, en orden alfabético (copia de lib/taxonomy.ts). */
 const CUNDINAMARCA_MUNICIPALITIES = [
@@ -128,13 +128,8 @@ const CUNDINAMARCA_MUNICIPALITIES = [
   'Zipaquirá',
 ];
 
-/** Municipios para los desplegables: el habilitado primero y luego el resto en orden alfabético. */
-export const MUNICIPALITIES = [PILOT_MUNICIPALITY, ...CUNDINAMARCA_MUNICIPALITIES.filter((m) => m !== PILOT_MUNICIPALITY)];
-
-export const COMING_SOON = {
-  title: '📍 ¡Pronto llegaremos a tu municipio!',
-  body: 'CundiMarket aún no está habilitado en este municipio. Actualmente estamos recopilando y validando información para preparar su lanzamiento y ofrecerte una mejor experiencia. Puedes registrarte desde ahora y, cuando CundiMarket esté disponible en tu municipio, serás de los primeros en enterarte y empezar a disfrutar de todo lo que tenemos para ti.',
-};
+/** Los 116 municipios de Cundinamarca (todos habilitados), en orden alfabético. */
+export const MUNICIPALITIES = CUNDINAMARCA_MUNICIPALITIES;
 
 export const SERVICE_CATEGORIES = [
   { key: 'hogar', name: 'Servicios para el hogar', icon: '🔧' },

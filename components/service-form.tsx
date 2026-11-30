@@ -2,7 +2,7 @@ import { Button, Field, Input, Textarea, Select } from "@/components/ui";
 import { ImageUpload } from "@/components/image-upload";
 import { PublishInfo } from "@/components/publish-info";
 import { MunicipalityOptions } from "@/components/municipality-options";
-import { SERVICE_CATEGORIES, PILOT_MUNICIPALITY } from "@/lib/taxonomy";
+import { SERVICE_CATEGORIES, DEFAULT_MUNICIPALITY } from "@/lib/taxonomy";
 
 export type ServiceDefaults = {
   id: string;
@@ -75,7 +75,7 @@ export function ServiceForm({
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Municipio">
-          <Select name="municipality" defaultValue={service?.municipality ?? PILOT_MUNICIPALITY}>
+          <Select name="municipality" defaultValue={service?.municipality ?? DEFAULT_MUNICIPALITY}>
             <MunicipalityOptions current={service?.municipality} />
           </Select>
         </Field>

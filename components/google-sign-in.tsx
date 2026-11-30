@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Button, Field, Select } from "@/components/ui";
 import { googleSignInAction } from "@/lib/actions/auth";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY, USER_TYPES } from "@/lib/taxonomy";
+import { MunicipalityOptions } from "@/components/municipality-options";
+import { DEFAULT_MUNICIPALITY, USER_TYPES } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -45,7 +46,7 @@ export function GoogleSignIn({ next }: { next: string }) {
   const [credential, setCredential] = useState<string | null>(null);
   const [signup, setSignup] = useState<{ email: string; name: string } | null>(null);
   const [role, setRole] = useState<"CITIZEN" | "MERCHANT">("CITIZEN");
-  const [municipality, setMunicipality] = useState(PILOT_MUNICIPALITY);
+  const [municipality, setMunicipality] = useState(DEFAULT_MUNICIPALITY);
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -129,12 +130,7 @@ export function GoogleSignIn({ next }: { next: string }) {
           </div>
           <Field label="Municipio">
             <Select value={municipality} onChange={(e) => setMunicipality(e.target.value)}>
-              {MUNICIPALITIES.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                  {m === PILOT_MUNICIPALITY ? "" : " (próximamente)"}
-                </option>
-              ))}
+              <MunicipalityOptions />
             </Select>
           </Field>
           <label className="flex items-start gap-2.5 text-sm text-ink-soft">

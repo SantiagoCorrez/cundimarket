@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Card, Button, Field, Input } from "@/components/ui";
 import { createContact, deleteContact } from "@/lib/actions/admin";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY } from "@/lib/taxonomy";
+import { MUNICIPALITIES, DEFAULT_MUNICIPALITY } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ const label = (g: string) => (g === "Colombia" ? "Nacionales" : g === "Cundinama
 
 export default async function AdminContactsPage({ searchParams }: { searchParams: Promise<{ municipio?: string }> }) {
   const { municipio } = await searchParams;
-  const group = municipio && GROUPS.includes(municipio) ? municipio : PILOT_MUNICIPALITY;
+  const group = municipio && GROUPS.includes(municipio) ? municipio : DEFAULT_MUNICIPALITY;
   const contacts = await prisma.emergencyContact.findMany({ where: { municipality: group }, orderBy: { order: "asc" } });
 
   return (
@@ -34,7 +34,7 @@ export default async function AdminContactsPage({ searchParams }: { searchParams
         <Button variant="outline">Ver</Button>
       </form>
       <div className="flex gap-2 mt-3">
-        {["Colombia", "Cundinamarca", PILOT_MUNICIPALITY].map((g) => (
+        {["Colombia", "Cundinamarca", DEFAULT_MUNICIPALITY].map((g) => (
           <Link
             key={g}
             href={`/admin/contactos?municipio=${encodeURIComponent(g)}`}

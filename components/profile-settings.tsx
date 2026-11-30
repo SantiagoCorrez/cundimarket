@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { MapPin, Repeat, Check } from "lucide-react";
 import { Card, Select, Button } from "@/components/ui";
-import { ComingSoonSheet } from "@/components/coming-soon-sheet";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY, USER_TYPES } from "@/lib/taxonomy";
+import { MunicipalityOptions } from "@/components/municipality-options";
+import { USER_TYPES } from "@/lib/taxonomy";
 import { updateMunicipalityAction, switchUserTypeAction } from "@/lib/actions/auth";
 
 type Role = "CITIZEN" | "MERCHANT" | "ADMIN";
@@ -17,7 +17,6 @@ export function ProfileSettings({
   municipality: string;
 }) {
   const [muni, setMuni] = useState(municipality);
-  const [soonFor, setSoonFor] = useState<string | null>(null);
   const isMerchant = role === "MERCHANT";
   const target = isMerchant ? "CITIZEN" : "MERCHANT";
 
@@ -33,41 +32,23 @@ export function ProfileSettings({
           </span>
           <div>
             <p className="font-semibold text-ink">Municipio</p>
-            <p className="text-xs text-ink-soft">Cambia el municipio de tu cuenta.</p>
+            <p className="text-xs text-ink-soft">Lo que ves en CundiMarket se muestra primero de este municipio.</p>
           </div>
         </div>
         <form action={updateMunicipalityAction} className="flex gap-2">
           <Select
             name="municipality"
             value={muni}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value === PILOT_MUNICIPALITY) setMuni(value);
-              else setSoonFor(value);
-            }}
+            onChange={(e) => setMuni(e.target.value)}
             className="flex-1"
           >
-            {MUNICIPALITIES.map((m) => (
-              <option key={m} value={m}>
-                {m}
-                {m === PILOT_MUNICIPALITY ? "" : " (próximamente)"}
-              </option>
-            ))}
+            <MunicipalityOptions current={municipality} />
           </Select>
           <Button size="md" disabled={muni === municipality}>
             <Check size={16} /> Guardar
           </Button>
         </form>
       </Card>
-
-      <ComingSoonSheet municipality={soonFor} onChooseAnother={() => setSoonFor(null)}>
-        <form action={updateMunicipalityAction}>
-          <input type="hidden" name="municipality" value={soonFor ?? ""} />
-          <Button size="lg" className="w-full">
-            Avisarme cuando esté disponible
-          </Button>
-        </form>
-      </ComingSoonSheet>
 
       {/* Cambiar tipo principal (no aplica a admin) */}
       {role !== "ADMIN" && (

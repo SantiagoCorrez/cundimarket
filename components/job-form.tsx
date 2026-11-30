@@ -1,7 +1,7 @@
 import { Button, Field, Input, Textarea, Select } from "@/components/ui";
 import { PublishInfo } from "@/components/publish-info";
 import { MunicipalityOptions } from "@/components/municipality-options";
-import { JOB_SECTORS, CONTRACT_TYPES, PILOT_MUNICIPALITY } from "@/lib/taxonomy";
+import { JOB_SECTORS, CONTRACT_TYPES, DEFAULT_MUNICIPALITY } from "@/lib/taxonomy";
 
 export type JobDefaults = {
   id: string;
@@ -94,7 +94,7 @@ export function JobForm({
           <Input name="salary" type="number" inputMode="numeric" placeholder="1300000" defaultValue={job?.salary ?? ""} />
         </Field>
         <Field label="Municipio">
-          <Select name="municipality" defaultValue={job?.municipality ?? PILOT_MUNICIPALITY}>
+          <Select name="municipality" defaultValue={job?.municipality ?? DEFAULT_MUNICIPALITY}>
             <MunicipalityOptions current={job?.municipality} />
           </Select>
         </Field>

@@ -9,7 +9,6 @@ import { BusinessFeaturedCard, CategoryChip, NewsCard, PromoCard } from '@/compo
 import { LoadError } from '@/components/load-error';
 import { MunicipalityPicker } from '@/components/municipality-picker';
 import { SectionTitle } from '@/components/ui';
-import { PILOT_MUNICIPALITY } from '@/constants/taxonomy';
 import { Palette, Radius } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
 import { useApiQuery } from '@/hooks/use-api-query';
@@ -45,10 +44,9 @@ export default function HomeScreen() {
     );
   }
 
-  async function saveMunicipality(m: string, notify: boolean) {
+  async function saveMunicipality(m: string) {
     try {
       await selectMunicipality(m);
-      if (notify) Alert.alert('¡Listo!', `Te avisaremos cuando CundiMarket esté disponible en ${m}.`);
     } catch {
       Alert.alert('No se pudo guardar', 'Inténtalo de nuevo en unos segundos.');
     }
@@ -67,7 +65,6 @@ export default function HomeScreen() {
             <Pressable style={styles.heroPlace} onPress={() => setPickerOpen(true)} hitSlop={8}>
               <Ionicons name="location" size={16} color={Palette.brand} />
               <Text style={styles.heroPlaceText}>{municipality}</Text>
-              {municipality !== PILOT_MUNICIPALITY && <Text style={styles.soonTag}>Próximamente</Text>}
               <Ionicons name="chevron-down" size={14} color="rgba(255,255,255,0.7)" />
             </Pressable>
           </View>
@@ -115,7 +112,7 @@ export default function HomeScreen() {
               <Text style={styles.link}>Ver más</Text>
             </Pressable>
           }>
-          ⭐ Negocios destacados
+          ⭐ Negocios destacados {feed.featuredScope === 'all' ? 'en Cundinamarca' : `en ${municipality}`}
         </SectionTitle>
         {feed.featured.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
@@ -126,11 +123,14 @@ export default function HomeScreen() {
         ) : (
           <Text style={styles.emptyText}>Aún no hay negocios verificados.</Text>
         )}
+        {feed.featuredScope === 'all' && feed.featured.length > 0 && (
+          <Text style={styles.emptyText}>Aún no hay negocios verificados en {municipality}; te mostramos los de otros municipios.</Text>
+        )}
       </View>
 
       {feed.promos.length > 0 && (
         <View style={styles.section}>
-          <SectionTitle>🔥 Promociones del día</SectionTitle>
+          <SectionTitle>🔥 Promociones {feed.promosScope === 'all' ? 'en Cundinamarca' : `en ${municipality}`}</SectionTitle>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
             {feed.promos.map((p) => (
               <PromoCard key={p.id} p={p} />
@@ -162,16 +162,8 @@ export default function HomeScreen() {
       onClose={() => setPickerOpen(false)}
       onSelect={(m) => {
         setPickerOpen(false);
-        if (m !== municipality) saveMunicipality(m, false);
+        if (m !== municipality) saveMunicipality(m);
       }}
-      onConfirmSoon={(m) => {
-        setPickerOpen(false);
-        saveMunicipality(m, !!user);
-        // Visitante: además de ver la información de su municipio, se le invita a registrarse.
-        // Se navega después de que el modal termine de cerrarse (si no, queda abierto sobre la pantalla nueva).
-        if (!user) setTimeout(() => router.push({ pathname: '/register', params: { municipality: m } }), 300);
-      }}
-      soonConfirmLabel={user ? 'Avisarme cuando esté disponible' : 'Registrarme'}
     />
     </>
   );
@@ -184,7 +176,6 @@ const styles = StyleSheet.create({
   heroGreeting: { color: 'rgba(255,255,255,0.6)', fontSize: 13 },
   heroPlace: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   heroPlaceText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  soonTag: { fontSize: 10.5, fontWeight: '700', color: '#fff', backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: Radius.pill, overflow: 'hidden' },
   bellBadge: { position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 4, backgroundColor: Palette.danger, alignItems: 'center', justifyContent: 'center' },
   bellBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   bellButton: { height: 40, width: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },

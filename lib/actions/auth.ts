@@ -11,7 +11,7 @@ import {
   verifyPassword,
   type Role,
 } from "@/lib/auth";
-import { MUNICIPALITIES, PILOT_MUNICIPALITY } from "@/lib/taxonomy";
+import { MUNICIPALITIES, DEFAULT_MUNICIPALITY } from "@/lib/taxonomy";
 import { accountDeletionBlocker, deleteUserAccount } from "@/lib/account";
 import { GoogleAuthError, signInWithGoogle, type GoogleSignupInput } from "@/lib/google-auth";
 import { noPasswordMessage } from "@/lib/social-auth";
@@ -29,8 +29,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const password = String(formData.get("password") || "");
   const confirmPassword = formData.get("confirmPassword");
   const phone = String(formData.get("phone") || "").trim();
-  const requestedMunicipality = String(formData.get("municipality") || PILOT_MUNICIPALITY);
-  const municipality = MUNICIPALITIES.includes(requestedMunicipality) ? requestedMunicipality : PILOT_MUNICIPALITY;
+  const requestedMunicipality = String(formData.get("municipality") || DEFAULT_MUNICIPALITY);
+  const municipality = MUNICIPALITIES.includes(requestedMunicipality) ? requestedMunicipality : DEFAULT_MUNICIPALITY;
   const role = (String(formData.get("role") || "CITIZEN") as Role) || "CITIZEN";
   const next = safeNext(String(formData.get("next") || ""));
   const terms = formData.get("terms");

@@ -5,7 +5,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import { ApiError } from '@/api/client';
 import type { Role } from '@/api/types';
 import { MunicipalityPicker } from '@/components/municipality-picker';
-import { PILOT_MUNICIPALITY, USER_TYPES } from '@/constants/taxonomy';
+import { DEFAULT_MUNICIPALITY, USER_TYPES } from '@/constants/taxonomy';
 import { Palette, Radius } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
 import { AppleAuthentication, AppleSignInError, appleSignInAvailable, getAppleCredentials } from '@/utils/apple-signin';
@@ -27,7 +27,7 @@ export function SocialSignIn({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [signup, setSignup] = useState<{ provider: Provider; credentials: Record<string, unknown>; email: string } | null>(null);
   const [role, setRole] = useState<Role>('CITIZEN');
-  const [municipality, setMunicipality] = useState(selectedMunicipality || PILOT_MUNICIPALITY);
+  const [municipality, setMunicipality] = useState(selectedMunicipality || DEFAULT_MUNICIPALITY);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [terms, setTerms] = useState(false);
 
@@ -129,7 +129,6 @@ export function SocialSignIn({ onSuccess }: { onSuccess: () => void }) {
               <Pressable style={styles.select} onPress={() => setPickerOpen(true)}>
                 <Ionicons name="location" size={18} color={Palette.brandStrong} />
                 <Text style={styles.selectText}>{municipality}</Text>
-                {municipality !== PILOT_MUNICIPALITY && <Text style={styles.soon}>Próximamente</Text>}
                 <Ionicons name="chevron-down" size={18} color={Palette.textSecondary} />
               </Pressable>
 
@@ -165,11 +164,6 @@ export function SocialSignIn({ onSuccess }: { onSuccess: () => void }) {
             setMunicipality(m);
             setPickerOpen(false);
           }}
-          onConfirmSoon={(m) => {
-            setMunicipality(m);
-            setPickerOpen(false);
-          }}
-          soonConfirmLabel="Registrarme"
         />
       </Modal>
     </>
@@ -206,7 +200,6 @@ const styles = StyleSheet.create({
   roleTextActive: { color: Palette.brandInk },
   select: { height: 50, borderRadius: Radius.card, borderWidth: 1, borderColor: Palette.line, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
   selectText: { flex: 1, fontSize: 15, color: Palette.text, fontWeight: '600' },
-  soon: { fontSize: 11, fontWeight: '700', color: Palette.textSecondary, backgroundColor: Palette.backgroundElement, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.pill, overflow: 'hidden' },
   termsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   checkbox: { height: 22, width: 22, borderRadius: 6, borderWidth: 2, borderColor: Palette.line, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   checkboxOn: { backgroundColor: Palette.brandStrong, borderColor: Palette.brandStrong },

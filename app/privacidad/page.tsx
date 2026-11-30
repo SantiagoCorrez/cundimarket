@@ -17,8 +17,8 @@ export default function PrivacidadPage() {
 
       <LegalSection title="1. Responsable del tratamiento">
         <p>
-          {LEGAL.brand} es una plataforma digital de conexión local, hoy en piloto en Mosquera
-          (Cundinamarca, Colombia), y es la responsable del tratamiento de los datos que recolecta
+          {LEGAL.brand} es una plataforma digital de conexión local para los municipios de Cundinamarca
+          (Colombia), y es la responsable del tratamiento de los datos que recolecta
           por estos canales. Para consultas, reclamos o ejercer tus derechos escribe a{" "}
           <ContactEmail />.
         </p>

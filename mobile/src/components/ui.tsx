@@ -135,12 +135,13 @@ export function Logo({ name, uri, size = 56 }: { name: string; uri?: string | nu
   );
 }
 
-export function EmptyState({ icon = '🔍', title, subtitle }: { icon?: string; title: string; subtitle?: string }) {
+export function EmptyState({ icon = '🔍', title, subtitle, action }: { icon?: string; title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <View style={styles.empty}>
       <Text style={styles.emptyIcon}>{icon}</Text>
       <Text style={styles.emptyTitle}>{title}</Text>
       {subtitle && <Text style={styles.emptySubtitle}>{subtitle}</Text>}
+      {action && <View style={{ marginTop: 16 }}>{action}</View>}
     </View>
   );
 }

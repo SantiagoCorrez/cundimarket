@@ -6,7 +6,7 @@ import { connectivity } from '@/api/connectivity';
 import { cachePurgeScope, setCacheScope } from '@/api/offline-cache';
 import { purgeOutbox } from '@/api/outbox';
 import type { Role, SessionUser } from '@/api/types';
-import { MUNICIPALITIES, PILOT_MUNICIPALITY } from '@/constants/taxonomy';
+import { MUNICIPALITIES, DEFAULT_MUNICIPALITY } from '@/constants/taxonomy';
 import { Palette } from '@/constants/theme';
 import { cacheStorage } from '@/utils/cache-storage';
 import { googleSignOut } from '@/utils/google-signin';
@@ -78,7 +78,7 @@ async function wipeLocalSession(userId: string | null) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [guestMunicipality, setGuestMunicipality] = useState(PILOT_MUNICIPALITY);
+  const [guestMunicipality, setGuestMunicipality] = useState(DEFAULT_MUNICIPALITY);
 
   useEffect(() => {
     let active = true;
